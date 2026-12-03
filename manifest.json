@@ -1,0 +1,8 @@
+{
+  "name": "Kas Ansor Gemawang",
+  "short_name": "Kas Ansor",
+  "start_url": "./ANSR.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#16a34a"
+}
