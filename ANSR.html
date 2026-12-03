@@ -1104,7 +1104,7 @@
                             uid: cred.user.uid,
                             email: customEmail,
                             displayName: customName,
-                            emailVerified: true,
+                            emailVerified: false,
                             isAnonymous: true
                         });
                     }
@@ -1113,7 +1113,7 @@
                     console.warn("Anonymous auth fallback:", e);
                 }
             }
-            enterAppWithUser({ uid: 'demo_gemawang', email: customEmail, displayName: customName, emailVerified: true });
+            enterAppWithUser({ uid: 'demo_gemawang', email: customEmail, displayName: customName, emailVerified: false, isAnonymous: true, isGuestDemo: true });
         };
 
         // Listener Auth State otomatis
