@@ -75,7 +75,8 @@
             #pdf-report-container, #pdf-report-container * { visibility: visible; }
             #pdf-report-container { position: absolute; left: 0; top: 0; width: 100%; }
         }
- <link rel="manifest" href="./manifest.json">  </head>
+    </style>
+</head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ansor-200 selection:text-ansor-900">
 
     <!-- ==================== NOTIFIKASI TOAST & CUSTOM MODAL ==================== -->
@@ -1103,7 +1104,7 @@
                             uid: cred.user.uid,
                             email: customEmail,
                             displayName: customName,
-                            emailVerified: false,
+                            emailVerified: true,
                             isAnonymous: true
                         });
                     }
@@ -1112,7 +1113,7 @@
                     console.warn("Anonymous auth fallback:", e);
                 }
             }
-            enterAppWithUser({ uid: 'demo_gemawang', email: customEmail, displayName: customName, emailVerified: false, isAnonymous: true, isGuestDemo: true });
+            enterAppWithUser({ uid: 'demo_gemawang', email: customEmail, displayName: customName, emailVerified: true });
         };
 
         // Listener Auth State otomatis
