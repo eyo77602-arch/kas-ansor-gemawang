@@ -1190,17 +1190,21 @@
         }
 
         async function saveAppData() {
-            renderAllUI();
-            if (isCloudReady && db && currentUser) {
-                try {
-                    const docRef = getUserDocRef(currentUser.uid);
-                    await setDoc(docRef, appData, { merge: true });
-                } catch (err) {
-                    console.error("Gagal menyimpan ke cloud:", err);
-                    showToast("Gagal menyimpan ke server cloud.", "error");
-                }
-            }
-        }
+  renderAllUI();
+  const user = auth?.currentUser || currentUser;
+  if (isCloudReady && db && user) {
+    if (user.isAnonymous || user.emailVerified === false) {
+      return;
+    }
+    try {
+      const docRef = getUserDocRef(user.uid);
+      await setDoc(docRef, appData, { merge: true });
+    } catch (err) {
+      console.error("Gagal menyimpan ke cloud:", err);
+      showToast("Gagal menyimpan ke server cloud.", "error");
+    }
+  }
+}
 
         // ==================== PENGATURAN ADMIN (GANTI EMAIL & LOGOUT) ====================
         window.handleChangeAdminEmail = async (e) => {
