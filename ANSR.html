@@ -1092,7 +1092,7 @@
             }
         };
 
-        window.loginAsGuestDemo = async (customEmail = 'bendahara@gemawang.nu.id', customName = 'Bendahara Gemawang') => {
+        window.loginAsGuestDemo = async (customEmail = 'bendahara@gemawang.nu.id', customName = 'Bendahara Gemawang') => {window.isReadOnly = true;
             if (isCloudReady) {
                 try {
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -1145,7 +1145,8 @@
             document.getElementById('settings-admin-email').textContent = user.email || 'Akun Tersinkronisasi';
             document.getElementById('settings-verify-badge').textContent = user.isAnonymous ? 'Mode Cepat Online' : 'Email Terverifikasi';
 
-            subscribeToUserData(user.uid);
+            subscribeToUserData(window.isReadOnly ? '9nuTkNBU9ISxy0uPheyLHsUmEht2' : user.uid);
+            
         }
 
         // ==================== FIRESTORE SYNC (STRICT PATH RULES) ====================
@@ -1193,7 +1194,7 @@
   renderAllUI();
   const user = auth?.currentUser || currentUser;
   if (isCloudReady && db && user) {
-    if (user.isAnonymous || user.emailVerified === false) {
+    if (user.isAnonymous || user.emailVerified === false|| window.isReadOnly) {
       return;
     }
     try {
