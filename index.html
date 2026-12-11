@@ -540,7 +540,7 @@
                 <div class="bg-white rounded-2xl p-5 card-shadow border border-ansor-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <h2 class="font-display font-extrabold text-xl text-slate-800">Arsip Periode Selapanan</h2>
-                        <p class="text-xs text-slate-500">Semua laporan selapanan yang telah ditutup tersimpan rapi di sini dan dapat dibuka kembali kapan saja.</p>
+                        <p class="text-xs text-slate-500">Semua laporan selapanan yang telah ditutup tersimpan rapi di sini dan dapat dibuka kembali atau dihapus kapan saja.</p>
                     </div>
                     <button id="btn-arsip-new-period" onclick="openNewPeriodModal()" class="px-4 py-2.5 rounded-xl bg-ansor-600 hover:bg-ansor-700 text-white text-xs font-bold shadow transition flex items-center gap-2 shrink-0">
                         <i class="fas fa-plus"></i> Tutup Buku & Buat Periode Baru
@@ -842,14 +842,13 @@
         // Konfigurasi Firebase dari environment atau fallback aman
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'kas-ansor-banser-gemawang';
         const firebaseConfig = {
-  apiKey: "AIzaSyB2FR7r_pObpPNiypJiuEbAObuWp7UMDls",
-  authDomain: "ranting-gmw.firebaseapp.com",
-  projectId: "ranting-gmw",
-  storageBucket: "ranting-gmw.firebasestorage.app",
-  messagingSenderId: "391993647170",
-  appId: "1:391993647170:web:0a73af7bd0eb9576fc8ddb"
-};
-        
+            apiKey: "AIzaSyB2FR7r_pObpPNiypJiuEbAObuWp7UMDls",
+            authDomain: "ranting-gmw.firebaseapp.com",
+            projectId: "ranting-gmw",
+            storageBucket: "ranting-gmw.firebasestorage.app",
+            messagingSenderId: "391993647170",
+            appId: "1:391993647170:web:0a73af7bd0eb9576fc8ddb"
+        };
 
         let app = null, auth = null, db = null;
         let isCloudReady = false;
@@ -886,23 +885,23 @@
                 createdAt: new Date().toISOString().split('T')[0],
                 saldoAwal: 500000,
                 nominalWajib: 10000,
-                payments: {}, // { memberId: { status: 'lunas'|'nunggak', amountPaid: number, excessSaved: number, usedTitip: number, note: string, date: string } }
+                payments: {},
                 transactions: [
                     { id: "tx1", type: "donasi", donatur: "H. Abdul Ghofur", amount: 150000, date: new Date().toISOString().split('T')[0], note: "Donasi untuk kegiatan rutinan selapanan" },
                     { id: "tx2", type: "pengeluaran", donatur: "", amount: 45000, date: new Date().toISOString().split('T')[0], note: "Konsumsi kopi & snack pertemuan" }
                 ]
             },
-            archives: [] // Array berisi objek period yang sudah ditutup
+            archives: []
         };
 
         // State UI Sementara
-        let viewingArchiveId = null; // Jika tidak null, berarti sedang membuka arsip
+        let viewingArchiveId = null;
         let selapananFilter = 'all';
         let txTypeFilter = 'all';
         let selectedPaymentMemberId = null;
         let paymentFormMode = 'bayar';
 
-        // ==================== HELPER FORMATTER ====================
+        // ==================== HELPER FORMATTER & SORTING ====================
         window.formatRupiah = (num) => {
             const val = Number(num) || 0;
             return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(val);
@@ -914,6 +913,15 @@
             if (!clean.startsWith('62') && clean.length > 5) clean = '62' + clean;
             return clean;
         };
+
+        // Mengurutkan salinan daftar anggota sesuai abjad tanpa mengubah data asli
+        function getSortedMembers() {
+            return [...(appData.members || [])].sort((a, b) => {
+                const nameA = (a.name || '').replace(/^sahabat\s+/i, '').trim();
+                const nameB = (b.name || '').replace(/^sahabat\s+/i, '').trim();
+                return nameA.localeCompare(nameB, 'id', { sensitivity: 'base' });
+            });
+        }
 
         window.showToast = (message, type = 'success') => {
             const container = document.getElementById('toast-container');
@@ -1041,7 +1049,6 @@
                 else if (err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password') msg = "Email atau kata sandi salah.";
                 else if (err.code === 'auth/weak-password') msg = "Kata sandi minimal 6 karakter.";
                 else if (err.code === 'auth/operation-not-allowed') {
-                    // Fallback jika Email/Password provider belum diaktifkan di console
                     showToast("Menggunakan login sinkronisasi cepat...", "info");
                     await loginAsGuestDemo(email, name);
                     return;
@@ -1092,7 +1099,8 @@
             }
         };
 
-        window.loginAsGuestDemo = async (customEmail = 'bendahara@gemawang.nu.id', customName = 'Bendahara Gemawang') => {window.isReadOnly = true;
+        window.loginAsGuestDemo = async (customEmail = 'bendahara@gemawang.nu.id', customName = 'Bendahara Gemawang') => {
+            window.isReadOnly = true;
             if (isCloudReady) {
                 try {
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
@@ -1126,7 +1134,6 @@
                         document.getElementById('verify-banner').classList.remove('hidden');
                     }
                 } else {
-                    // Coba sign-in otomatis jika ada custom token dari environment
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         try {
                             await signInWithCustomToken(auth, __initial_auth_token);
@@ -1146,12 +1153,10 @@
             document.getElementById('settings-verify-badge').textContent = user.isAnonymous ? 'Mode Cepat Online' : 'Email Terverifikasi';
 
             subscribeToUserData(window.isReadOnly ? '3OMwEndoDVZKSZv5Kbyr44Aqg1S2' : user.uid);
-            
         }
 
         // ==================== FIRESTORE SYNC (STRICT PATH RULES) ====================
         function getUserDocRef(uid) {
-            // Mematuhi aturan path: /artifacts/{appId}/users/{userId}/{collectionName}/{docId}
             return doc(db, 'artifacts', appId, 'users', uid, 'kas_data', 'main_ledger');
         }
 
@@ -1179,7 +1184,6 @@
                         archives: cloudData.archives || []
                     };
                 } else {
-                    // Inisialisasi data awal di Firestore saat pertama kali akun dibuat
                     await saveAppData();
                 }
                 renderAllUI();
@@ -1191,21 +1195,21 @@
         }
 
         async function saveAppData() {
-  renderAllUI();
-  const user = auth?.currentUser || currentUser;
-  if (isCloudReady && db && user) {
-    if (user.isAnonymous || user.emailVerified === false|| window.isReadOnly) {
-      return;
-    }
-    try {
-      const docRef = getUserDocRef(user.uid);
-      await setDoc(docRef, appData, { merge: true });
-    } catch (err) {
-      console.error("Gagal menyimpan ke cloud:", err);
-      showToast("Gagal menyimpan ke server cloud.", "error");
-    }
-  }
-}
+            renderAllUI();
+            const user = auth?.currentUser || currentUser;
+            if (isCloudReady && db && user) {
+                if (user.isAnonymous || user.emailVerified === false || window.isReadOnly) {
+                    return;
+                }
+                try {
+                    const docRef = getUserDocRef(user.uid);
+                    await setDoc(docRef, appData);
+                } catch (err) {
+                    console.error("Gagal menyimpan ke cloud:", err);
+                    showToast("Gagal menyimpan ke server cloud.", "error");
+                }
+            }
+        }
 
         // ==================== PENGATURAN ADMIN (GANTI EMAIL & LOGOUT) ====================
         window.handleChangeAdminEmail = async (e) => {
@@ -1243,6 +1247,7 @@
                 await signOut(auth);
             }
             currentUser = null;
+            window.isReadOnly = false;
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
             showToast("Anda telah keluar dari akun.", "info");
@@ -1286,16 +1291,15 @@
             const nominalWajib = Number(period.nominalWajib) || 0;
             const payments = period.payments || {};
             const transactions = period.transactions || [];
+            const sortedMembers = getSortedMembers();
 
-            let iuranMasuk = 0; // Nominal iuran wajib yang masuk ke kas periode ini
+            let iuranMasuk = 0;
             let lunasCount = 0;
             let nunggakList = [];
 
-            appData.members.forEach(m => {
+            sortedMembers.forEach(m => {
                 const pay = payments[m.id];
                 if (pay && pay.status === 'lunas') {
-                    // Yang masuk ke kas iuran adalah nominal wajib (atau jumlah dibayar jika kurang, max nominalWajib)
-                    // Sedangkan kelebihannya masuk ke titipBalance anggota (dan juga tercatat di kas titipan)
                     iuranMasuk += Number(pay.kasAmount || nominalWajib);
                     lunasCount++;
                 } else if (pay && pay.status === 'nunggak') {
@@ -1374,7 +1378,7 @@
             document.getElementById('dash-pengeluaran').textContent = formatRupiah(stats.pengeluaran);
             document.getElementById('dash-tunggakan-info').textContent = `${stats.nunggakList.length} anggota nunggak`;
 
-            // Dashboard List Nunggak
+            // Dashboard List Nunggak (sudah urut abjad dari calculateSummary)
             document.getElementById('badge-nunggak-count').textContent = stats.nunggakList.length;
             const nunggakContainer = document.getElementById('dash-list-nunggak');
             if (stats.nunggakList.length === 0) {
@@ -1393,8 +1397,8 @@
                 `).join('');
             }
 
-            // Dashboard List Titipan
-            const titipMembers = appData.members.filter(m => (Number(m.titipBalance) || 0) > 0);
+            // Dashboard List Titipan (urut abjad)
+            const titipMembers = getSortedMembers().filter(m => (Number(m.titipBalance) || 0) > 0);
             document.getElementById('badge-titip-count').textContent = titipMembers.length;
             const titipContainer = document.getElementById('dash-list-titip');
             if (titipMembers.length === 0) {
@@ -1444,7 +1448,7 @@
             document.getElementById('selapanan-period-name').textContent = period.name;
             document.getElementById('selapanan-nominal-display').textContent = formatRupiah(period.nominalWajib);
 
-            const filtered = appData.members.filter(m => {
+            const filtered = getSortedMembers().filter(m => {
                 const matchName = m.name.toLowerCase().includes(query);
                 const pay = period.payments?.[m.id];
                 const status = pay ? pay.status : 'belum';
@@ -1520,7 +1524,6 @@
             document.getElementById('exact-nominal-hint').textContent = formatRupiah(period.nominalWajib);
             document.getElementById('nunggak-nominal-text').textContent = formatRupiah(period.nominalWajib);
 
-            // Cek saldo titipan anggota
             const titipBox = document.getElementById('pay-existing-titip-box');
             if ((Number(member.titipBalance) || 0) > 0) {
                 titipBox.classList.remove('hidden');
@@ -1605,7 +1608,6 @@
             const wajib = Number(period.nominalWajib) || 0;
             const prevPay = period.payments?.[member.id];
 
-            // Kembalikan kelebihan titip sebelumnya jika sedang mengedit pembayaran lama
             if (prevPay && prevPay.excessSaved > 0) {
                 member.titipBalance = Math.max(0, (Number(member.titipBalance) || 0) - prevPay.excessSaved);
             }
@@ -1677,11 +1679,31 @@
             let text = '';
             if (status === 'lunas') {
                 const pay = period.payments[member.id];
-                text = `Assalamu'alaikum Wr. Wb. ${member.name}.\n\nTerima kasih telah menunaikan *Iuran Kas ${appData.orgName} (${appData.orgRegion})*.\n📅 Periode: ${period.name}\n💰 Nominal Bayar: ${formatRupiah(pay.amountPaid)}\n${member.titipBalance > 0 ? `🏦 Saldo Titip Periode Depan: ${formatRupiah(member.titipBalance)}\n` : ''}\nSemoga menjadi amal jariyah & berkah. Wallahul muwaffiq ila aqwamit thariq.`;
+                text = `Assalamu'alaikum Wr. Wb. ${member.name}.
+
+Terima kasih telah menunaikan *Iuran Kas ${appData.orgName} (${appData.orgRegion})*.
+📅 Periode: ${period.name}
+💰 Nominal Bayar: ${formatRupiah(pay.amountPaid)}
+${member.titipBalance > 0 ? `🏦 Saldo Titip Periode Depan: ${formatRupiah(member.titipBalance)}
+` : ''}
+Semoga menjadi amal jariyah & berkah. Wallahul muwaffiq ila aqwamit thariq.`;
             } else if (status === 'nunggak') {
-                text = `Assalamu'alaikum Wr. Wb. ${member.name}.\n\nMengingatkan dengan hormat terkait *Tunggakan Iuran Selapanan ${appData.orgName} (${appData.orgRegion})*.\n📅 Periode: ${period.name}\n💰 Nominal Tunggakan: ${formatRupiah(period.nominalWajib)}\n\nMohon konfirmasinya nggih Sahabat. Terima kasih. Wallahul muwaffiq ila aqwamit thariq.`;
+                text = `Assalamu'alaikum Wr. Wb. ${member.name}.
+
+Mengingatkan dengan hormat terkait *Tunggakan Iuran Selapanan ${appData.orgName} (${appData.orgRegion})*.
+📅 Periode: ${period.name}
+💰 Nominal Tunggakan: ${formatRupiah(period.nominalWajib)}
+
+Mohon konfirmasinya nggih Sahabat. Terima kasih. Wallahul muwaffiq ila aqwamit thariq.`;
             } else {
-                text = `Assalamu'alaikum Wr. Wb. ${member.name}.\n\nMengingatkan untuk *Iuran Kas Selapanan ${appData.orgName} (${appData.orgRegion})*.\n📅 Periode: ${period.name}\n💰 Nominal Wajib: ${formatRupiah(period.nominalWajib)}\n${member.titipBalance > 0 ? `🏦 Info Saldo Titipan Anda: ${formatRupiah(member.titipBalance)}\n` : ''}\nMatur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
+                text = `Assalamu'alaikum Wr. Wb. ${member.name}.
+
+Mengingatkan untuk *Iuran Kas Selapanan ${appData.orgName} (${appData.orgRegion})*.
+📅 Periode: ${period.name}
+💰 Nominal Wajib: ${formatRupiah(period.nominalWajib)}
+${member.titipBalance > 0 ? `🏦 Info Saldo Titipan Anda: ${formatRupiah(member.titipBalance)}
+` : ''}
+Matur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
             }
 
             window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(text)}`, '_blank');
@@ -1763,7 +1785,7 @@
         window.renderMembersList = () => {
             const query = (document.getElementById('search-member')?.value || '').toLowerCase();
             const container = document.getElementById('members-list-container');
-            const filtered = appData.members.filter(m => m.name.toLowerCase().includes(query) || m.wa.includes(query));
+            const filtered = getSortedMembers().filter(m => m.name.toLowerCase().includes(query) || m.wa.includes(query));
 
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 text-sm">Belum ada data anggota yang cocok.</div>`;
@@ -1995,7 +2017,7 @@
                     archivedCopy.finalSaldo = currentStats.totalSaldo;
                     appData.archives.unshift(archivedCopy);
 
-                    // 2. Siapkan pembayaran periode baru (otomatis terapkan saldo titip jika dicentang)
+                    // 2. Siapkan pembayaran periode baru
                     const newPayments = {};
                     if (autoApplyTitip && nominalWajib > 0) {
                         appData.members.forEach(m => {
@@ -2049,7 +2071,7 @@
             });
         };
 
-        // Render Daftar Arsip
+        // Render Daftar Arsip (Dengan Tombol Hapus Arsip)
         window.renderArchivesList = () => {
             const container = document.getElementById('archives-list-container');
             if (!appData.archives || appData.archives.length === 0) {
@@ -2075,12 +2097,37 @@
                                 <div class="flex justify-between pt-1.5 border-t border-ansor-200 text-sm"><span>Saldo Akhir:</span><strong class="text-ansor-900">${formatRupiah(s.totalSaldo)}</strong></div>
                             </div>
                         </div>
-                        <button onclick="viewArchivePeriod('${arc.id}')" class="w-full py-2.5 rounded-xl ${isViewing ? 'bg-amber-600 text-white' : 'bg-ansor-50 hover:bg-ansor-100 text-ansor-800 border border-ansor-200'} text-xs font-bold transition flex items-center justify-center gap-2">
-                            <i class="fas fa-eye"></i> ${isViewing ? 'Sedang Dibuka' : 'Lihat Detail Arsip'}
-                        </button>
+                        <div class="flex items-center gap-2">
+                            <button onclick="viewArchivePeriod('${arc.id}')" class="flex-1 py-2.5 rounded-xl ${isViewing ? 'bg-amber-600 text-white' : 'bg-ansor-50 hover:bg-ansor-100 text-ansor-800 border border-ansor-200'} text-xs font-bold transition flex items-center justify-center gap-2">
+                                <i class="fas fa-eye"></i> ${isViewing ? 'Sedang Dibuka' : 'Lihat Detail'}
+                            </button>
+                            <button onclick="deleteArchive('${arc.id}')" class="py-2.5 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition flex items-center justify-center" title="Hapus Arsip Ini">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </div>
                     </div>
                 `;
             }).join('');
+        };
+
+        window.deleteArchive = (archiveId) => {
+            const arc = appData.archives.find(a => a.id === archiveId);
+            if (!arc) return;
+
+            showConfirmModal({
+                title: 'Hapus Arsip Periode?',
+                body: `Arsip <strong>${arc.name}</strong> akan dihapus secara permanen. Data periode aktif dan daftar anggota tidak akan berubah.`,
+                confirmText: 'Ya, Hapus Arsip',
+                isDanger: true,
+                onConfirm: async () => {
+                    appData.archives = appData.archives.filter(a => a.id !== archiveId);
+                    if (viewingArchiveId === archiveId) {
+                        viewingArchiveId = null;
+                    }
+                    await saveAppData();
+                    showToast("Arsip periode berhasil dihapus.", "info");
+                }
+            });
         };
 
         window.viewArchivePeriod = (archiveId) => {
@@ -2101,8 +2148,9 @@
             const period = getCurrentPeriodObject();
             const stats = calculateSummary(period);
             const container = document.getElementById('pdf-report-container');
+            const sortedMembers = getSortedMembers();
 
-            const memberRows = appData.members.map((m, idx) => {
+            const memberRows = sortedMembers.map((m, idx) => {
                 const pay = period.payments?.[m.id];
                 let statusText = 'Belum Bayar';
                 let nominalText = '-';
