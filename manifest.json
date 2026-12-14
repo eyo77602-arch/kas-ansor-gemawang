@@ -1,8 +1,16 @@
 {
   "name": "Kas Ansor Gemawang",
   "short_name": "Kas Ansor",
-  "start_url": "./ANSR.html",
+  "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#16a34a"
+  "theme_color": "#064e3b",
+  "icons": [
+    {
+      "src": "logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }
