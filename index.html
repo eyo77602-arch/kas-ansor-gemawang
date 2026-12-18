@@ -2657,6 +2657,30 @@ Matur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
     });
   }
 </script>
+<audio id="intro-jingle" preload="auto">
+  <source src="intro.mp3.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const jingle = document.getElementById('intro-jingle');
+    jingle.volume = 0.8;
+    let sudahBunyi = false;
+
+    const bunyikan = () => {
+      if (sudahBunyi) return;
+      jingle.play().then(() => {
+        sudahBunyi = true;
+        document.removeEventListener('click', bunyikan);
+        document.removeEventListener('touchstart', bunyikan);
+      }).catch(() => {});
+    };
+
+    bunyikan();
+    document.addEventListener('click', bunyikan);
+    document.addEventListener('touchstart', bunyikan);
+  });
+</script>
 
 </body>
 </html>
