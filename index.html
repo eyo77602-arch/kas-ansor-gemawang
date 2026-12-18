@@ -49,9 +49,13 @@
             color: #0f172a;
             -webkit-tap-highlight-color: transparent;
         }
-        .glass-header {
-            background: linear-gradient(135deg, #022c22 0%, #064e3b 52%, #047857 100%);
-        }
+       .glass-header {
+    background: linear-gradient(135deg, #042f1e 0%, #3b0707 55%, #0f0f0f 100%);
+}
+.btn-ansor-grad {
+    background: linear-gradient(90deg, #065f46 0%, #450a0a 55%, #171717 100%) !important;
+}
+
         .card-shadow {
             box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(6, 78, 59, 0.07);
         }
@@ -104,7 +108,8 @@
     </div>
 
     <!-- ==================== HALAMAN AUTENTIKASI (LOGIN / DAFTAR) ==================== -->
-    <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-ansor-950 via-ansor-900 to-slate-900">
+   <div id="auth-screen" class="min-h-screen flex items-center justify-center p-4 glass-header">
+
         <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full overflow-hidden border border-white/10">
             <!-- Header Logo -->
             <div class="glass-header p-8 text-center text-white relative overflow-hidden">
@@ -112,9 +117,11 @@
                 <div class="absolute -left-10 -bottom-10 w-32 h-32 rounded-full bg-amber-400/10 blur-xl"></div>
               <img src="logo.png?v=2" alt="Logo Kas Ansor Banser" class="w-28 h-28 mx-auto object-contain mb-3.5 drop-shadow-lg">
 
-                <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-400/15 border border-emerald-300/25 text-[10px] font-bold uppercase tracking-widest text-emerald-200 mb-2">Sistem Administrasi Keuangan</span>
-                <h1 class="font-display font-extrabold text-xl tracking-tight">KAS ANSOR BANSER</h1>
-                <p class="text-emerald-200/90 text-xs font-medium mt-1">Ranting Dusun Gemawang</p>
+               <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-400/15 border border-amber-300/30 text-[10px] font-bold tracking-widest uppercase text-amber-200 mb-2">SISTEM ADMINISTRASI KEUANGAN</span>
+
+              <p class="text-amber-100/90 text-xs font-medium mt-1">Ranting Dusun Gemawang</p>
+
+                
             </div>
 
             <!-- Form Container -->
@@ -160,7 +167,8 @@
                     <div>
                         <div class="flex justify-between items-center mb-1.5">
                             <label class="block text-[11px] font-bold text-slate-600 uppercase tracking-wider">Kata Sandi</label>
-                            <button type="button" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-ansor-700 hover:text-ansor-900">Lupa Sandi?</button>
+                           <button type="button" onclick="handleForgotPassword()" class="text-[11px] font-semibold text-red-800 hover:underline">Lupa Sandi?</button>
+
                         </div>
                         <div class="relative">
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400"><i class="fas fa-lock text-xs"></i></span>
@@ -171,11 +179,12 @@
                         </div>
                     </div>
 
-                    <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl bg-ansor-700 hover:bg-ansor-800 text-white font-bold text-sm shadow-md shadow-ansor-900/15 transition flex items-center justify-center gap-2">
+                 <button type="submit" id="auth-submit-btn" class="w-full py-3 rounded-xl btn-ansor-grad text-white font-bold text-sm shadow-lg transition-all flex items-center justify-center gap-2 hover:opacity-95">
+
                         <i class="fas fa-sign-in-alt"></i>
                         <span>Masuk ke Aplikasi Kas</span>
                     </button>
-                </form>
+        
 
                 <!-- Opsi Demo / Akses Cepat -->
                 <div class="mt-6 pt-5 border-t border-slate-100 text-center">
