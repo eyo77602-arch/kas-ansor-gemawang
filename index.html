@@ -1141,9 +1141,10 @@
 
         window.handleAuthSubmit = async (e) => {
             e.preventDefault();
-            const email = document.getElementById('auth-email').value.trim();
-            const password = document.getElementById('auth-password').value;
-            const name = document.getElementById('auth-name').value.trim() || 'Admin Bendahara';
+    const email = document.getElementById('auth-email').value.trim();
+    const password = document.getElementById('auth-password').value;
+    const name = document.getElementById('auth-name').value.trim() || 'Admin Bendahara';
+    if (!email || !password) return;
 
             if (!isCloudReady) {
                 showToast("Mode offline aktif. Masuk ke aplikasi...", "info");
