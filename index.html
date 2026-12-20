@@ -114,6 +114,26 @@
     </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ansor-200 selection:text-ansor-900">
+<!-- Layar Pembuka (Splash Screen Logo 2 Detik - Gradasi 3 Warna) -->
+<div id="splash-screen" style="position:fixed; inset:0; z-index:9999; background: linear-gradient(135deg, #042f1e 0%, #3b0707 55%, #0f0f0f 100%); display:flex; align-items:center; justify-content:center; transition: opacity 0.5s ease-out;">
+    <img id="splash-logo" src="logo.png?v=2" alt="Logo Kas Ansor Banser" style="width:75vw; max-width:360px; height:auto; filter: drop-shadow(0 10px 25px rgba(0,0,0,0.5)); transition: transform 1.6s ease-in-out;">
+</div>
+
+<script>
+    window.addEventListener('DOMContentLoaded', () => {
+        const splash = document.getElementById('splash-screen');
+        const logo = document.getElementById('splash-logo');
+        if (splash && logo) {
+            setTimeout(() => {
+                logo.style.transform = 'scale(0.25)';
+                splash.style.opacity = '0';
+            }, 300);
+            setTimeout(() => {
+                splash.remove();
+            }, 2000);
+        }
+    });
+</script>
 
     <!-- ==================== NOTIFIKASI TOAST & CUSTOM MODAL ==================== -->
     <div id="toast-container" class="fixed top-4 right-4 z-[70] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
