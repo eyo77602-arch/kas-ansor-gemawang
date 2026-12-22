@@ -573,7 +573,8 @@ body {
                         <h3 class="font-display font-bold text-sm uppercase tracking-wider text-slate-900 mb-4 flex items-center gap-2">
                             <i class="fas fa-plus-circle text-ansor-600"></i> Catat Transaksi Kas
                         </h3>
-                        <form id="tx-form" onsubmit="handleSaveTransaction(event)" class="space-y-3.5">
+                      <form id="tx-form" onsubmit="handleSaveTransaction(event)" class="space-y-3.5" novalidate>
+
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Jenis Transaksi</label>
                                 <select id="tx-type" onchange="toggleDonaturField()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:border-ansor-600 outline-none">
