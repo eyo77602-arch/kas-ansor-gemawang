@@ -604,7 +604,8 @@ body {
                                 <textarea id="tx-note" rows="2" required placeholder="Contoh: Konsumsi rutinan selapanan / Sumbangan kegiatan..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:border-ansor-600 outline-none"></textarea>
                             </div>
 
-                            <button type="submit" class="w-full py-3 rounded-xl bg-ansor-700 hover:bg-ansor-800 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2">
+<button type="submit" onclick="if(window.handleSaveTransaction) handleSaveTransaction(event);" class="w-full py-3 rounded-xl bg-ansor-700 hover:bg-ansor-800 text-white text-xs font-bold shadow-sm transition flex items-center justify-center gap-2 relative z-20">
+
                                 <i class="fas fa-save"></i> Simpan Transaksi
                             </button>
                         </form>
