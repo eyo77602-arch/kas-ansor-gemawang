@@ -1005,6 +1005,9 @@ body {
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { 
             getFirestore, 
+            initializeFirestore,
+persistentLocalCache,
+
             doc, 
             getDoc, 
             setDoc, 
@@ -1031,7 +1034,8 @@ body {
             try {
                 app = initializeApp(firebaseConfig);
                 auth = getAuth(app);
-                db = getFirestore(app);
+              db = initializeFirestore(app, { localCache: persistentLocalCache() });
+
                 isCloudReady = true;
             } catch (err) {
                 console.error("Gagal inisialisasi Firebase:", err);
