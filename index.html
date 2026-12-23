@@ -1326,6 +1326,13 @@ persistentLocalCache,
 
         function enterAppWithUser(user) {
             currentUser = user;
+            if (user && !user.isAnonymous && (!user.displayName || user.displayName.toLowerCase() === 'admin')) {
+    const namaBaru = 'Beni Setiyanto';
+    updateProfile(user, { displayName: namaBaru }).catch(() => {});
+    user = { ...user, displayName: namaBaru };
+    currentUser = user;
+}
+
                 window.isReadOnly = Boolean(user.isAnonymous);
 
             document.getElementById('auth-screen').classList.add('hidden');
