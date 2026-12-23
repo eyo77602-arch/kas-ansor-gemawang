@@ -116,6 +116,27 @@ body {
             #pdf-report-container { position: absolute; left: 0; top: 0; width: 100%; }
         }
     </style>
+ <script>
+  const s = document.createElement('script');
+ s.src = ['https://cdn', 'jsdelivr', 'net/npm/html2canvas@1.4.1/dist/html2canvas.min.js'].join('.');
+
+  document.head.appendChild(s);
+</script>
+
+
+<style>
+  /* Merapikan jarak tabel sementara khusus saat difoto untuk Share WA */
+  #pdf-report-container.mode-gambar-wa {
+    padding: 24px !important;
+  }
+  #pdf-report-container.mode-gambar-wa table th,
+  #pdf-report-container.mode-gambar-wa table td {
+    padding: 4px 8px !important;
+    font-size: 12px !important;
+    line-height: 1.25 !important;
+  }
+</style>
+
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased selection:bg-ansor-200 selection:text-ansor-900">
 <!-- Layar Pembuka (Splash Screen Logo 2 Detik - Gradasi 3 Warna) -->
@@ -2707,10 +2728,77 @@ Matur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
             return text;
         }
 
-        window.shareReportToWhatsApp = () => {
-            const text = generateWhatsAppReportText();
-            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+              window.shareReportToWhatsApp = async () => {
+            const elemenKertas = document.getElementById('pdf-report-container');
+            const tombolShare = document.querySelector('button[onclick="shareReportToWhatsApp()"]');
+
+            if (!elemenKertas) {
+                alert('Kontainer laporan tidak ditemukan.');
+                return;
+            }
+
+            if (typeof html2canvas === 'undefined') {
+                alert('Sistem gambar sedang dimuat, silakan tunggu 2 detik lalu klik lagi.');
+                return;
+            }
+
+            const teksAsli = tombolShare ? tombolShare.innerHTML : '';
+
+            try {
+                // 1. Ubah tampilan tombol saat memproses gambar
+                if (tombolShare) {
+                    tombolShare.innerHTML = '<i class="fas fa-spinner fa-spin text-sm"></i> Memproses Gambar...';
+                    tombolShare.disabled = true;
+                }
+
+                // 2. Padatkan sedikit spasi tabel sementara agar muat dalam 1 gambar utuh
+                elemenKertas.classList.add('mode-gambar-wa');
+
+                // 3. Potret #pdf-report-container menjadi gambar resolusi tinggi
+                const canvas = await html2canvas(elemenKertas, {
+                    scale: 2,
+                    width: 794,
+                    windowWidth: 794,
+                    useCORS: true,
+                    backgroundColor: '#ffffff'
+                });
+
+                // 4. Kembalikan tampilan modal ke ukuran semula
+                elemenKertas.classList.remove('mode-gambar-wa');
+
+                // 5. Konversi menjadi file PNG dan kirim ke WhatsApp
+                canvas.toBlob(async (blob) => {
+                    const file = new File([blob], 'Laporan-Keuangan-Ansor-Gemawang.png', { type: 'image/png' });
+
+                    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                        await navigator.share({
+                            files: [file],
+                            title: 'Laporan Keuangan PR GP Ansor & Banser',
+                            text: 'Laporan Keuangan & Rekap Selapanan PR GP Ansor & Banser Dusun Gemawang.'
+                        });
+                    } else {
+                        // Cadangan otomatis download gambar jika dibuka di PC / WebView APK lama
+                        const link = document.createElement('a');
+                        link.download = 'Laporan-Keuangan-Ansor-Gemawang.png';
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                        alert('Gambar laporan berhasil diunduh. Silakan kirim gambar dari galeri ke WhatsApp.');
+                    }
+                }, 'image/png');
+
+            } catch (error) {
+                elemenKertas.classList.remove('mode-gambar-wa');
+                console.error('Gagal membuat gambar:', error);
+                alert('Gagal memproses gambar laporan.');
+            } finally {
+                // 6. Kembalikan tombol hijau Share WA seperti semula
+                if (tombolShare) {
+                    tombolShare.innerHTML = teksAsli;
+                    tombolShare.disabled = false;
+                }
+            }
         };
+
 
         window.copyReportText = () => {
             const text = generateWhatsAppReportText();
