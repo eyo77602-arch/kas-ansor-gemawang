@@ -2595,14 +2595,21 @@ Matur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
 
             const memberRows = sortedMembers.map((m, idx) => {
                 const pay = period.payments?.[m.id];
-                let statusText = 'Belum Bayar';
-                let nominalText = '-';
+                const tunggakanLama = Number(m.tunggakanBalance) || 0;
+                let statusText = tunggakanLama > 0
+                    ? `NUNGGAK (${formatRupiah(tunggakanLama)})`
+                    : 'Belum Bayar';
+                let nominalText = (pay && Number(pay.amountPaid) > 0)
+                    ? formatRupiah(pay.amountPaid)
+                    : '-';
                 if (pay && pay.status === 'lunas') {
                     statusText = 'LUNAS';
                     nominalText = formatRupiah(pay.amountPaid);
                 } else if (pay && pay.status === 'nunggak') {
-                    statusText = `NUNGGAK (${formatRupiah(period.nominalWajib)})`;
+                    const totalNunggak = tunggakanLama + (Number(period.nominalWajib) || 0);
+                    statusText = `NUNGGAK (${formatRupiah(totalNunggak)})`;
                 }
+
                 return `
                     <tr class="border-b border-slate-200">
                         <td class="py-1.5 px-2 text-center tabular-nums">${idx + 1}</td>
