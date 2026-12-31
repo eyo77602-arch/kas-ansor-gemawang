@@ -1529,11 +1529,43 @@ persistentLocalCache,
             };
         }
 
+        function syncTunggakanFromArchives() {
+            if (!appData || !Array.isArray(appData.members)) return;
+            const archives = Array.isArray(appData.archives) ? appData.archives : [];
+            const activePayments = appData.activePeriod?.payments || {};
+            const activeWajib = Number(appData.activePeriod?.nominalWajib) || 0;
+
+            appData.members.forEach(m => {
+                let totalTunggakanArsip = 0;
+                archives.forEach(arc => {
+                    const arcWajib = Number(arc.nominalWajib) || 0;
+                    const pay = arc.payments?.[m.id];
+                    if (!pay || pay.status !== 'lunas') {
+                        const sudahDibayar = pay ? (Number(pay.amountPaid) || 0) : 0;
+                        totalTunggakanArsip += Math.max(0, arcWajib - sudahDibayar);
+                    }
+                });
+
+                // Kurangi dengan cicilan yang sudah dibayarkan pada periode aktif saat ini
+                const curPay = activePayments[m.id];
+                if (curPay && curPay.status === 'lunas') {
+                    totalTunggakanArsip = 0;
+                } else if (curPay && Number(curPay.amountPaid) > 0) {
+                    const cicilanAktif = Math.max(0, Number(curPay.amountPaid) - Math.max(0, (Number(curPay.amountPaid) - totalTunggakanArsip) > 0 ? activeWajib : 0));
+                    totalTunggakanArsip = Math.max(0, totalTunggakanArsip - Number(curPay.amountPaid));
+                }
+
+                m.tunggakanBalance = totalTunggakanArsip;
+            });
+        }
+
         // ==================== RENDER SEMUA KOMPONEN UI ====================
         function renderAllUI() {
+            syncTunggakanFromArchives();
             const period = getCurrentPeriodObject();
             const isArchive = Boolean(viewingArchiveId);
             const stats = calculateSummary(period);
+
 
             // Header & Banner Arsip
             document.getElementById('header-org-region').textContent = appData.orgRegion;
