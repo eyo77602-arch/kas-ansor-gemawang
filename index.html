@@ -1691,9 +1691,17 @@ persistentLocalCache,
                 const matchName = m.name.toLowerCase().includes(query);
                 const pay = period.payments?.[m.id];
                 const status = pay ? pay.status : 'belum';
-                if (selapananFilter !== 'all' && status !== selapananFilter) return false;
+                const hasTunggakan = isArchive
+                    ? (status === 'nunggak' || status === 'belum')
+                    : (status === 'nunggak' || ((Number(m.tunggakanBalance) || 0) > 0 && status !== 'lunas'));
+                if (selapananFilter === 'nunggak') {
+                    if (!hasTunggakan) return false;
+                } else if (selapananFilter !== 'all' && status !== selapananFilter) {
+                    return false;
+                }
                 return matchName;
             });
+
 
             if (filtered.length === 0) {
                 container.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-200/70">Tidak ada anggota yang sesuai filter.</div>`;
