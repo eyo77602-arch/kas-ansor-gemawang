@@ -1486,11 +1486,21 @@ persistentLocalCache,
 
             sortedMembers.forEach(m => {
                 const pay = payments[m.id];
+                const tunggakanLama = Number(m.tunggakanBalance) || 0;
                 if (pay && pay.status === 'lunas') {
-                    iuranMasuk += Number(pay.kasAmount || nominalWajib);
+                    const masukWajib = Math.max(0, Number(pay.amountPaid || nominalWajib) - Number(pay.excessSaved || 0));
+                    iuranMasuk += masukWajib;
                     lunasCount++;
-                } else if (pay && pay.status === 'nunggak') {
-                    nunggakList.push({ member: m, note: pay.note || '', nominal: nominalWajib });
+                } else {
+                    if (pay && Number(pay.amountPaid) > 0) {
+                        iuranMasuk += Number(pay.amountPaid);
+                    }
+                    const isNunggakPeriodeIni = pay && pay.status === 'nunggak';
+                    const totalTunggak = tunggakanLama + (isNunggakPeriodeIni ? nominalWajib : 0);
+                    if (totalTunggak > 0) {
+                        const catatan = pay?.note || (tunggakanLama > 0 ? `Tunggakan periode lalu ${formatRupiah(tunggakanLama)}` : '');
+                        nunggakList.push({ member: m, note: catatan, nominal: totalTunggak });
+                    }
                 }
             });
 
@@ -1512,7 +1522,8 @@ persistentLocalCache,
             });
 
             const totalTitip = appData.members.reduce((sum, m) => sum + (Number(m.titipBalance) || 0), 0);
-            const totalSaldo = saldoAwal + iuranMasuk + donasiMasuk + pemasukanLain - pengeluaran;
+            const totalSaldo = saldoAwal + iuranMasuk + donasiMasuk + pemasukanLain + totalTitip - pengeluaran;
+
 
             return {
                 saldoAwal,
