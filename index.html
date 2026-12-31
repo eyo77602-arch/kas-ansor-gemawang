@@ -1838,25 +1838,29 @@ persistentLocalCache,
                 const saveAsTitip = document.getElementById('save-as-titip-checkbox').checked;
                 const excessSaved = (excess > 0 && saveAsTitip) ? excess : 0;
 
-                           if (excessSaved > 0) {
+                 if (excessSaved > 0) {
                     member.titipBalance = (Number(member.titipBalance) || 0) + excessSaved;
                 }
 
-                if (amountPaid >= wajib) {
+                const isLunasPenuh = amountPaid >= wajib;
+                if (isLunasPenuh) {
                     member.tunggakanBalance = 0;
                 } else if (tunggakanLama > 0) {
-                    const bayarTunggakan = Math.max(0, amountPaid - (Number(period.nominalWajib) || 0));
+                    const bayarTunggakan = Math.min(tunggakanLama, amountPaid);
                     member.tunggakanBalance = Math.max(0, tunggakanLama - bayarTunggakan);
                 }
 
                 period.payments[member.id] = {
-                    status: 'lunas',
+                    status: isLunasPenuh ? 'lunas' : 'belum',
                     amountPaid,
-                    kasAmount: saveAsTitip ? Math.min(amountPaid, wajib) : amountPaid,
+                    kasAmount: amountPaid,
                     excessSaved,
-                    note: excessSaved > 0 ? `Titip periode depan ${formatRupiah(excessSaved)}` : '',
+                    note: !isLunasPenuh
+                        ? `Cicil tunggakan ${formatRupiah(amountPaid)}`
+                        : (excessSaved > 0 ? `Titip periode depan ${formatRupiah(excessSaved)}` : ''),
                     date: new Date().toISOString().split('T')[0]
                 };
+
 
                 if (excessSaved > 0) {
                     showToast(`Lunas! Kelebihan ${formatRupiah(excessSaved)} disimpan sebagai TITIP periode berikutnya.`, "success");
@@ -2246,7 +2250,8 @@ Matur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
                             newPayments[m.id] = {
                                 status: 'lunas',
                                 amountPaid: totalTagihan,
-                                kasAmount: totalTagihan,
+                                                              kasAmount: 0,
+
                                 excessSaved: 0,
                                 note: 'Lunas otomatis dari saldo titipan',
                                 date: new Date().toISOString().split('T')[0]
