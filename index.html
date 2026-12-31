@@ -1717,15 +1717,17 @@ persistentLocalCache,
 
                 if (status === 'lunas') {
                     statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold"><i class="fas fa-check-circle mr-1"></i>LUNAS</span>`;
-                    cardBorder = 'border-emerald-300 bg-emerald-50/15';
+                  cardBorder = 'border-emerald-400 bg-white';
+
                     detailInfo = `Dibayar: <strong class="tabular-nums">${formatRupiah(pay.amountPaid)}</strong>`;
                     if (pay.excessSaved > 0) {
                         detailInfo += ` • <span class="text-amber-700 font-bold tabular-nums">+Titip ${formatRupiah(pay.excessSaved)}</span>`;
                     }
                 } else if (status === 'nunggak') {
                     statusBadge = `<span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-[11px] font-bold"><i class="fas fa-exclamation-circle mr-1"></i>NUNGGAK</span>`;
-                    cardBorder = 'border-rose-300 bg-rose-50/15';
-                    detailInfo = `<span class="text-rose-600 font-bold tabular-nums">Tunggakan: ${formatRupiah(period.nominalWajib)}</span> ${pay.note ? `(${pay.note})` : ''}`;
+cardBorder = 'border-rose-400 bg-white';
+
+                    detailInfo = `<span class="text-rose-600 font-bold tabular-nums">Tunggakan: ${formatRupiah(totalTagihan)}</span> ${pay.note ? `(${pay.note})` : ''}`;
                 }
 
                 return `
