@@ -1655,10 +1655,16 @@ persistentLocalCache,
                 const pay = period.payments?.[m.id];
                 const status = pay ? pay.status : 'belum';
                 const titip = Number(m.titipBalance) || 0;
+                const tunggakanLama = Number(m.tunggakanBalance) || 0;
+                const totalTagihan = (Number(period.nominalWajib) || 0) + tunggakanLama;
 
                 let statusBadge = `<span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">Belum Bayar</span>`;
                 let cardBorder = 'border-slate-200/70';
-                let detailInfo = `Wajib: <span class="tabular-nums">${formatRupiah(period.nominalWajib)}</span>`;
+                let detailInfo = `Wajib: <span class="tabular-nums font-bold text-slate-800">${formatRupiah(totalTagihan)}</span>`;
+                if (tunggakanLama > 0) {
+                    detailInfo += ` <span class="text-rose-600 font-bold">(Tunggakan ${formatRupiah(tunggakanLama)})</span>`;
+                }
+
 
                 if (status === 'lunas') {
                     statusBadge = `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold"><i class="fas fa-check-circle mr-1"></i>LUNAS</span>`;
@@ -1707,11 +1713,14 @@ persistentLocalCache,
             selectedPaymentMemberId = memberId;
             const member = appData.members.find(m => m.id === memberId);
             const period = appData.activePeriod;
-            const existingPay = period.payments?.[memberId];
+                const existingPay = period.payments?.[memberId];
+                const tunggakanLama = Number(member.tunggakanBalance) || 0;
+                const totalWajibBayar = (Number(period.nominalWajib) || 0) + tunggakanLama;
 
-            document.getElementById('pay-member-name').textContent = member.name;
-            document.getElementById('exact-nominal-hint').textContent = formatRupiah(period.nominalWajib);
-            document.getElementById('nunggak-nominal-text').textContent = formatRupiah(period.nominalWajib);
+                document.getElementById('pay-member-name').textContent = member.name;
+                document.getElementById('exact-nominal-hint').textContent = formatRupiah(totalWajibBayar);
+                document.getElementById('nunggak-nominal-text').textContent = formatRupiah(totalWajibBayar);
+
 
             const titipBox = document.getElementById('pay-existing-titip-box');
             if ((Number(member.titipBalance) || 0) > 0) {
@@ -1721,15 +1730,16 @@ persistentLocalCache,
                 titipBox.classList.add('hidden');
             }
 
-            if (existingPay && existingPay.status === 'nunggak') {
-                setPaymentFormMode('nunggak');
-                document.getElementById('nunggak-note-input').value = existingPay.note || '';
-                document.getElementById('pay-amount-input').value = period.nominalWajib;
-            } else {
-                setPaymentFormMode('bayar');
-                document.getElementById('pay-amount-input').value = existingPay ? existingPay.amountPaid : period.nominalWajib;
-                document.getElementById('nunggak-note-input').value = '';
-            }
+                if (existingPay && existingPay.status === 'nunggak') {
+                    setPaymentFormMode('nunggak');
+                    document.getElementById('nunggak-note-input').value = existingPay.note || '';
+                    document.getElementById('pay-amount-input').value = totalWajibBayar;
+                } else {
+                    setPaymentFormMode('bayar');
+                    document.getElementById('pay-amount-input').value = existingPay ? existingPay.amountPaid : totalWajibBayar;
+                    document.getElementById('nunggak-note-input').value = '';
+                }
+
 
             calculateExcessTitip();
             const modal = document.getElementById('payment-modal');
@@ -1763,24 +1773,28 @@ persistentLocalCache,
         };
 
         window.setExactNominal = () => {
-            document.getElementById('pay-amount-input').value = appData.activePeriod.nominalWajib;
+            const member = appData.members.find(m => m.id === selectedPaymentMemberId);
+            const totalWajib = (Number(appData.activePeriod.nominalWajib) || 0) + (Number(member?.tunggakanBalance) || 0);
+            document.getElementById('pay-amount-input').value = totalWajib;
             calculateExcessTitip();
         };
 
         window.applyExistingTitip = () => {
             const member = appData.members.find(m => m.id === selectedPaymentMemberId);
-            const wajib = Number(appData.activePeriod.nominalWajib) || 0;
+            const wajib = (Number(appData.activePeriod.nominalWajib) || 0) + (Number(member?.tunggakanBalance) || 0);
             const titip = Number(member.titipBalance) || 0;
             const sisaBayar = Math.max(0, wajib - titip);
             document.getElementById('pay-amount-input').value = wajib;
-            showToast(`Saldo titipan ${formatRupiah(Math.min(wajib, titip))} diperhitungkan. Uang tunai tambahan: ${formatRupiah(sisaBayar)}`, "info");
+            showToast(`Saldo titipan ${formatRupiah(Math.min(wajib, titip))} diperhitungkan. Uang tunai tambahan: ${formatRupiah(sisaBayar)}`, 'info');
             calculateExcessTitip();
         };
 
         window.calculateExcessTitip = () => {
+            const member = appData.members.find(m => m.id === selectedPaymentMemberId);
             const amount = Number(document.getElementById('pay-amount-input').value) || 0;
-            const wajib = Number(appData.activePeriod.nominalWajib) || 0;
+            const wajib = (Number(appData.activePeriod.nominalWajib) || 0) + (Number(member?.tunggakanBalance) || 0);
             const excess = amount - wajib;
+
             const excessBox = document.getElementById('excess-titip-box');
 
             if (excess > 0) {
@@ -1794,7 +1808,9 @@ persistentLocalCache,
         window.saveMemberPayment = async () => {
             const member = appData.members.find(m => m.id === selectedPaymentMemberId);
             const period = appData.activePeriod;
-            const wajib = Number(period.nominalWajib) || 0;
+                       const tunggakanLama = Number(member.tunggakanBalance) || 0;
+            const wajib = (Number(period.nominalWajib) || 0) + tunggakanLama;
+
             const prevPay = period.payments?.[member.id];
 
             if (prevPay && prevPay.excessSaved > 0) {
@@ -1822,8 +1838,15 @@ persistentLocalCache,
                 const saveAsTitip = document.getElementById('save-as-titip-checkbox').checked;
                 const excessSaved = (excess > 0 && saveAsTitip) ? excess : 0;
 
-                if (excessSaved > 0) {
+                           if (excessSaved > 0) {
                     member.titipBalance = (Number(member.titipBalance) || 0) + excessSaved;
+                }
+
+                if (amountPaid >= wajib) {
+                    member.tunggakanBalance = 0;
+                } else if (tunggakanLama > 0) {
+                    const bayarTunggakan = Math.max(0, amountPaid - (Number(period.nominalWajib) || 0));
+                    member.tunggakanBalance = Math.max(0, tunggakanLama - bayarTunggakan);
                 }
 
                 period.payments[member.id] = {
@@ -2203,23 +2226,35 @@ Matur nuwun Sahabat. Wallahul muwaffiq ila aqwamit thariq.`;
                     archivedCopy.finalSaldo = currentStats.totalSaldo;
                     appData.archives.unshift(archivedCopy);
 
-                    const newPayments = {};
-                    if (autoApplyTitip && nominalWajib > 0) {
-                        appData.members.forEach(m => {
-                            const titip = Number(m.titipBalance) || 0;
-                            if (titip >= nominalWajib) {
-                                m.titipBalance = titip - nominalWajib;
-                                newPayments[m.id] = {
-                                    status: 'lunas',
-                                    amountPaid: nominalWajib,
-                                    kasAmount: nominalWajib,
-                                    excessSaved: 0,
-                                    note: 'Lunas otomatis dari saldo titipan',
-                                    date: new Date().toISOString().split('T')[0]
-                                };
-                            }
-                        });
+                // Catat tunggakan anggota dari periode yang baru saja ditutup
+                appData.members.forEach(m => {
+                    const prevPay = archivedCopy.payments?.[m.id];
+                    const prevStatus = prevPay ? prevPay.status : 'belum';
+                    if (prevStatus === 'nunggak' || prevStatus === 'belum') {
+                        m.tunggakanBalance = (Number(m.tunggakanBalance) || 0) + nominalWajib;
                     }
+                });
+
+                const newPayments = {};
+                if (autoApplyTitip && nominalWajib > 0) {
+                    appData.members.forEach(m => {
+                        const titip = Number(m.titipBalance) || 0;
+                        const totalTagihan = nominalWajib + (Number(m.tunggakanBalance) || 0);
+                        if (titip >= totalTagihan) {
+                            m.titipBalance = titip - totalTagihan;
+                            m.tunggakanBalance = 0;
+                            newPayments[m.id] = {
+                                status: 'lunas',
+                                amountPaid: totalTagihan,
+                                kasAmount: totalTagihan,
+                                excessSaved: 0,
+                                note: 'Lunas otomatis dari saldo titipan',
+                                date: new Date().toISOString().split('T')[0]
+                            };
+                        }
+                    });
+                }
+
 
                     appData.activePeriod = {
                         id: 'p_' + Date.now(),
